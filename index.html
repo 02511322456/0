@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ULTRA GOD PLUS FIX</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+
+body{
+background:#05060a;
+color:white;
+overflow-x:hidden;
+}
+
+/* BACKGROUND */
+body::before{
+content:"";
+position:fixed;
+inset:0;
+background:
+radial-gradient(circle at 20% 20%, rgba(0,255,200,0.18), transparent 40%),
+radial-gradient(circle at 80% 30%, rgba(255,0,150,0.18), transparent 40%),
+radial-gradient(circle at 50% 80%, rgba(0,120,255,0.18), transparent 40%);
+z-index:-1;
+}
+
+/* HEADER */
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:12px;
+background:rgba(0,0,0,0.6);
+backdrop-filter:blur(10px);
+position:sticky;
+top:0;
+}
+
+.logo{color:#00ffd5;font-weight:bold;}
+
+input{
+padding:8px;
+border-radius:20px;
+border:none;
+outline:none;
+background:#111;
+color:white;
+width:200px;
+}
+
+/* INFO */
+.info{
+display:flex;
+justify-content:space-between;
+padding:8px 12px;
+font-size:13px;
+opacity:.8;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:10px;
+padding:12px;
+}
+
+.card{
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.1);
+border-radius:12px;
+overflow:hidden;
+transition:.2s;
+}
+
+.card:hover{
+transform:scale(1.03);
+border-color:#00ffd5;
+}
+
+.card img{
+width:100%;
+height:110px;
+object-fit:cover;
+}
+
+/* fallback если картинка не грузится */
+.card img{
+background:#111;
+}
+
+.box{padding:6px;}
+
+.price{
+color:#00ffd5;
+font-weight:bold;
+}
+
+button{
+width:100%;
+margin-top:5px;
+padding:6px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#00ffd5;
+color:#000;
+font-weight:bold;
+}
+
+/* CART */
+.cart{
+position:fixed;
+right:0;
+top:0;
+width:320px;
+height:100%;
+background:#0b0c10;
+padding:15px;
+transform:translateX(100%);
+transition:.3s;
+overflow:auto;
+border-left:1px solid rgba(255,255,255,0.1);
+}
+
+.cart.open{transform:translateX(0);}
+
+.total{
+margin-top:10px;
+color:#00ffd5;
+font-weight:bold;
+}
+
+/* TOAST MESSAGE */
+.toast{
+position:fixed;
+bottom:20px;
+left:20px;
+background:#00ffd5;
+color:#000;
+padding:10px 15px;
+border-radius:10px;
+opacity:0;
+transform:translateY(20px);
+transition:.3s;
+font-weight:bold;
+}
+
+.toast.show{
+opacity:1;
+transform:translateY(0);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">ULTRA GOD PLUS ₸ STORE</div>
+
+<input id="search" placeholder="Поиск техники...">
+
+<button onclick="toggleCart()">🛒</button>
+</header>
+
+<div class="info">
+<div>📍 Шунгурша 2</div>
+<div>📞 +7 778 787 8787</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="cart" id="cart">
+<h3>Корзина 🛒</h3>
+<div id="cartItems"></div>
+<div class="total" id="total"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+
+/* 30 СТАБИЛЬНЫХ ТОВАРОВ (БЕЗ БИТЫХ КАРТИНОК) */
+const items = [
+{name:"RTX 4090 PC",price:1200000,img:"https://images.unsplash.com/photo-1587202372775-e229f172b9d7"},
+{name:"RGB PC",price:980000,img:"https://images.unsplash.com/photo-1593642634367-d91a135587b5"},
+{name:"Cyber Workstation",price:1100000,img:"https://images.unsplash.com/photo-1616627981133-9c9c8b0f4c2c"},
+{name:"Black Gaming PC",price:990000,img:"https://images.unsplash.com/photo-1509395176047-4a66953fd231"},
+{name:"White PC",price:1050000,img:"https://images.unsplash.com/photo-1518770660439-4636190af475"},
+
+{name:"Gaming Laptop",price:750000,img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8"},
+{name:"Ultra Laptop",price:680000,img:"https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2"},
+{name:"Pro Laptop",price:720000,img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853"},
+{name:"Cyber Laptop",price:790000,img:"https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5"},
+{name:"RGB Laptop",price:830000,img:"https://images.unsplash.com/photo-1511385348-a52b4a160dc2"},
+
+{name:"Curved Monitor",price:350000,img:"https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc"},
+{name:"144Hz Monitor",price:280000,img:"https://images.unsplash.com/photo-1522252234503-e356532cafd5"},
+{name:"UltraWide Monitor",price:420000,img:"https://images.unsplash.com/photo-1611175694988-8b2a6a8c9b87"},
+{name:"Dual Monitor",price:450000,img:"https://images.unsplash.com/photo-1503602642458-232111445657"},
+{name:"Pro Monitor",price:390000,img:"https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc"},
+
+{name:"Keyboard RGB",price:120000,img:"https://images.unsplash.com/photo-1587829741301-dc798b83add3"},
+{name:"Mechanical KB",price:90000,img:"https://images.unsplash.com/photo-1527814050087-3793815479db"},
+{name:"Gaming Mouse",price:45000,img:"https://images.unsplash.com/photo-1527814050087-3793815479db"},
+{name:"Headset",price:60000,img:"https://images.unsplash.com/photo-1518444028785-8f5f8c8c6c7c"},
+{name:"Mouse Pad",price:25000,img:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46"},
+
+{name:"Cyber Desk",price:500000,img:"https://images.unsplash.com/photo-1519710164239-da123dc03ef4"},
+{name:"Streaming PC",price:980000,img:"https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2"},
+{name:"Office PC",price:300000,img:"https://images.unsplash.com/photo-1515879218367-8466d910aaa4"},
+{name:"Mini PC",price:250000,img:"https://images.unsplash.com/photo-1587202372775-e229f172b9d7"},
+{name:"Power PC",price:1150000,img:"https://images.unsplash.com/photo-1550745165-9bc0b252726f"},
+
+{name:"Tablet PC",price:420000,img:"https://images.unsplash.com/photo-1587033411391-5d9e51cce126"},
+{name:"VR Headset",price:350000,img:"https://images.unsplash.com/photo-1518770660439-4636190af475"},
+{name:"AI PC",price:1300000,img:"https://images.unsplash.com/photo-1531297484001-80022131f5a1"},
+{name:"RGB Tower",price:990000,img:"https://images.unsplash.com/photo-1518779578993-ec3579fee39f"}
+];
+
+let cart=JSON.parse(localStorage.getItem("cart")||"[]");
+
+/* RENDER */
+function render(){
+let grid=document.getElementById('grid');
+grid.innerHTML="";
+
+items.forEach((i,idx)=>{
+grid.innerHTML+=`
+<div class="card">
+<img src="${i.img}" onerror="this.src='https://images.unsplash.com/photo-1587202372775-e229f172b9d7'">
+<div class="box">
+<div>${i.name}</div>
+<div class="price">${i.price.toLocaleString()} ₸</div>
+<button onclick="add(${idx})">Купить</button>
+</div>
+</div>
+`;
+});
+}
+render();
+
+/* ADD + TOAST */
+function add(i){
+cart.push(items[i]);
+save();
+update();
+toast("✔ Товар добавлен в корзину");
+}
+
+/* REMOVE */
+function remove(i){
+cart.splice(i,1);
+save();
+update();
+}
+
+/* CART */
+function toggleCart(){
+document.getElementById('cart').classList.toggle('open');
+update();
+}
+
+/* UPDATE */
+function update(){
+let box=document.getElementById('cartItems');
+box.innerHTML="";
+let total=0;
+
+cart.forEach((c,i)=>{
+total+=c.price;
+
+box.innerHTML+=`
+<div>
+${c.name} - ${c.price.toLocaleString()} ₸
+<button onclick="remove(${i})">X</button>
+</div>
+`;
+});
+
+document.getElementById('total').innerText="Итого: "+total.toLocaleString()+" ₸";
+
+localStorage.setItem("cart",JSON.stringify(cart));
+}
+
+/* TOAST */
+function toast(msg){
+let t=document.getElementById("toast");
+t.innerText=msg;
+t.classList.add("show");
+
+setTimeout(()=>{
+t.classList.remove("show");
+},2000);
+}
+
+/* SEARCH */
+document.getElementById('search').addEventListener('input',e=>{
+let v=e.target.value.toLowerCase();
+let f=items.filter(i=>i.name.toLowerCase().includes(v));
+renderSearch(f);
+});
+
+function renderSearch(list){
+let grid=document.getElementById('grid');
+grid.innerHTML="";
+
+list.forEach((i,idx)=>{
+grid.innerHTML+=`
+<div class="card">
+<img src="${i.img}" onerror="this.src='https://images.unsplash.com/photo-1587202372775-e229f172b9d7'">
+<div class="box">
+<div>${i.name}</div>
+<div class="price">${i.price.toLocaleString()} ₸</div>
+<button onclick="add(${idx})">Купить</button>
+</div>
+</div>
+`;
+});
+}
+
+update();
+
+function save(){
+localStorage.setItem("cart",JSON.stringify(cart));
+}
+
+</script>
+
+</body>
+</html>
